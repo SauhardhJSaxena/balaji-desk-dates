@@ -19,11 +19,11 @@ export function MonthNav({ cal, eyebrow }: { cal: ReturnType<typeof useMonthCale
       </div>
       <div className="flex items-center gap-2 lg:justify-self-end">
         <Select value={String(cal.month)} onValueChange={(v) => cal.setMonth(Number(v))}>
-          <SelectTrigger size="sm" className="w-[8.5rem] rounded-sm shadow-none" aria-label="Select month"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[8.5rem] rounded-sm shadow-none" aria-label="Select month"><SelectValue /></SelectTrigger>
           <SelectContent>{MONTHS.map((n, i) => <SelectItem key={n} value={String(i)}>{n}</SelectItem>)}</SelectContent>
         </Select>
         <Select value={String(cal.year)} onValueChange={(v) => cal.setYear(Number(v))}>
-          <SelectTrigger size="sm" className="w-[6.5rem] rounded-sm shadow-none" aria-label="Select year"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[6.5rem] rounded-sm shadow-none" aria-label="Select year"><SelectValue /></SelectTrigger>
           <SelectContent>{cal.years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
         </Select>
       </div>

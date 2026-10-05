@@ -9,15 +9,15 @@ export type ContentEntry = {
   title: string;
   format: ContentFormat;
   scheduledDate: string;
-  scheduledTime?: string;
+  scheduledTime?: string | undefined;
   platform: string;
   publicationStatus: PublicationStatus;
-  actualPublicationDate?: string;
+  actualPublicationDate?: string | undefined;
   brief: string;
-  assetPath?: string;
-  assetType?: "image" | "video";
-  creativeAssetUrl?: string;
-  publishedPostUrl?: string;
+  assetPath?: string | undefined;
+  assetType?: "image" | "video" | undefined;
+  creativeAssetUrl?: string | undefined;
+  publishedPostUrl?: string | undefined;
 };
 
 export type EffectiveStatus = "published" | "missed" | "scheduled";

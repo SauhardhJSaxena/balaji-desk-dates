@@ -22,7 +22,7 @@ import { createUploadUrl, deleteEntry, saveEntry } from "@/lib/content.functions
 import { cn } from "@/lib/utils";
 
 type Draft = {
-  id?: string;
+  id?: string | undefined;
   title: string;
   format: ContentFormat;
   scheduledDate: string;
