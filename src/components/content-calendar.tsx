@@ -28,7 +28,7 @@ function getKolkataToday() {
     day: "2-digit",
   }).formatToParts(new Date());
   const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${value.year}-${value.month}-${value.day}`;
+  return `${value["year"]}-${value["month"]}-${value["day"]}`;
 }
 
 function getStatus(entry: ContentEntry, now = new Date()): EffectiveStatus {
@@ -128,11 +128,13 @@ function ContentMarker({ entry, dateEntries }: { entry: ContentEntry; dateEntrie
 
 export function ContentCalendar() {
   const todayIso = getKolkataToday();
-  const todayParts = todayIso.split("-").map(Number);
-  const [viewDate, setViewDate] = useState(() => new Date(todayParts[0], todayParts[1] - 1, 1));
+  const kolkataToday = new Date(`${todayIso}T12:00:00+05:30`);
+  const todayYear = kolkataToday.getFullYear();
+  const todayMonth = kolkataToday.getMonth();
+  const [viewDate, setViewDate] = useState(() => new Date(todayYear, todayMonth, 1));
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
-  const years = Array.from({ length: 7 }, (_, index) => todayParts[0] - 3 + index);
+  const years = Array.from({ length: 7 }, (_, index) => todayYear - 3 + index);
 
   const entriesByDate = useMemo(() => {
     const map = new Map<string, ContentEntry[]>();
@@ -150,7 +152,7 @@ export function ContentCalendar() {
   }, [year, month]);
 
   const moveMonth = (amount: number) => setViewDate(new Date(year, month + amount, 1));
-  const goToday = () => setViewDate(new Date(todayParts[0], todayParts[1] - 1, 1));
+  const goToday = () => setViewDate(new Date(todayYear, todayMonth, 1));
 
   return (
     <section aria-labelledby="calendar-title" className="mx-auto max-w-[1400px] animate-enter">
