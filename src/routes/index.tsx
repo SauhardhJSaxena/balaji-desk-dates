@@ -1,24 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ContentCalendar } from "@/components/content-calendar";
+import { agencyConfig, clientConfig } from "@/data/client";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Content Calendar — Creative Desk × Balaji Ship Cargo" },
+      { name: "description", content: "Balaji Ship Cargo's monthly content schedule, managed by Creative Desk." },
+      { property: "og:title", content: "Content Calendar — Creative Desk × Balaji Ship Cargo" },
+      { property: "og:description", content: "View scheduled, published, and missed content in one monthly calendar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="min-h-screen bg-background px-4 py-7 text-foreground sm:px-6 sm:py-9 lg:px-10 lg:py-11">
+      <header className="mx-auto mb-9 flex max-w-[1400px] flex-col items-center text-center">
+        <div className="flex items-center gap-4 sm:gap-7">
+          <div className="flex h-16 w-24 items-center justify-center sm:h-20 sm:w-32">
+            <img src={agencyConfig.companyLogo} alt="Creative Desk" className="max-h-full max-w-full object-contain" />
+          </div>
+          <span aria-hidden="true" className="font-mono text-lg text-muted-foreground">×</span>
+          <div className="flex h-16 w-28 items-center justify-center sm:h-20 sm:w-36">
+            <img src={clientConfig.companyLogo} alt="Balaji Ship Cargo Ltd." className="max-h-full max-w-full object-contain" />
+          </div>
+        </div>
+        <h1 className="mt-4 font-mono text-[10px] uppercase text-muted-foreground sm:text-xs">Content Operations Manifest</h1>
+      </header>
+      <ContentCalendar />
+      <footer className="mx-auto mt-10 flex max-w-[1400px] flex-col gap-2 border-t border-border pt-5 font-mono text-[9px] uppercase text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <span>Managed by Creative Desk</span>
+        <span>Phase 1 · Content calendar</span>
+      </footer>
+    </main>
   );
 }
