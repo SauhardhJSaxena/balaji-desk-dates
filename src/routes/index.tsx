@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ContentCalendar } from "@/components/content-calendar";
+import { ControlEntry } from "@/components/control-entry";
 import { agencyConfig, clientConfig } from "@/data/client";
 
 export const Route = createFileRoute("/")({
@@ -18,8 +19,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="min-h-screen bg-background px-4 py-7 text-foreground sm:px-6 sm:py-9 lg:px-10 lg:py-11">
-      <header className="mx-auto mb-9 flex max-w-[1400px] flex-col items-center text-center">
+    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 sm:py-7 lg:px-10 lg:py-8">
+      <header className="mx-auto mb-6 flex max-w-[1400px] flex-col items-center text-center">
         <div className="flex items-center gap-4 sm:gap-7">
           <div className="flex h-16 w-24 items-center justify-center sm:h-20 sm:w-32">
             <img src={agencyConfig.companyLogo} alt="Creative Desk" className="max-h-full max-w-full object-contain" />
@@ -34,8 +35,9 @@ function Index() {
       <ContentCalendar />
       <footer className="mx-auto mt-10 flex max-w-[1400px] flex-col gap-2 border-t border-border pt-5 font-mono text-[9px] uppercase text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <span>Managed by Creative Desk</span>
-        <span>Phase 1 · Content calendar</span>
+        <span>Content calendar</span>
       </footer>
+      <ControlEntry />
     </main>
   );
 }
