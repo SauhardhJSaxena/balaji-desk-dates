@@ -1,108 +1,55 @@
 import { useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, CircleCheck, CircleDashed, CircleX, ExternalLink } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleX, ExternalLink, Image as ImageIcon, Loader2, Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MonthNav } from "@/components/month-nav";
 import { clientConfig } from "@/data/client";
-import { contentEntries, type ContentEntry } from "@/data/content";
+import { getDateStatus, getStatus, type ContentEntry } from "@/data/content";
+import { useEntries } from "@/hooks/use-entries";
+import { WEEKDAYS, formatDateLabel, formatPublished, formatScheduled, groupByDate, isoDate, useMonthCalendar } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-type EffectiveStatus = "published" | "missed" | "scheduled";
-
-function isoDate(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+export function StatusBadge({ entry }: { entry: ContentEntry }) {
+  const status = getStatus(entry);
+  return <span className={cn("shrink-0 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] uppercase", status === "published" && "border-published/30 bg-published-soft text-published", status === "missed" && "border-missed/30 bg-missed-soft text-missed", status === "scheduled" && "border-scheduled/30 bg-scheduled-soft text-scheduled")}>{status}</span>;
 }
 
-function getKolkataToday() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${value["year"]}-${value["month"]}-${value["day"]}`;
-}
-
-function getStatus(entry: ContentEntry, now = new Date()): EffectiveStatus {
-  if (entry.publicationStatus === "published") return "published";
-  const time = entry.scheduledTime ? `${entry.scheduledTime}:00` : "23:59:59";
-  const deadline = new Date(`${entry.scheduledDate}T${time}+05:30`);
-  return now > deadline ? "missed" : "scheduled";
-}
-
-function getDateStatus(entries: ContentEntry[]): EffectiveStatus | undefined {
-  if (!entries.length) return undefined;
-  const statuses = entries.map((entry) => getStatus(entry));
-  if (statuses.includes("missed")) return "missed";
-  if (statuses.every((status) => status === "published")) return "published";
-  return "scheduled";
-}
-
-function formatScheduled(entry: ContentEntry) {
-  const date = new Date(`${entry.scheduledDate}T12:00:00+05:30`);
-  const formatted = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(date);
-  return entry.scheduledTime ? `${formatted}, ${entry.scheduledTime} IST` : `${formatted}, end of day`;
-}
-
-function formatPublished(value: string) {
-  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata", timeZoneName: "short" }).format(new Date(value));
-}
-
-function EntryDetails({ entries }: { entries: ContentEntry[] }) {
+function EntrySummary({ entry, onView }: { entry: ContentEntry; onView?: (e: ContentEntry) => void }) {
   return (
-    <div className="max-h-[min(70vh,34rem)] overflow-y-auto pr-1">
-      <div className="mb-4 flex items-center justify-between gap-4 border-b border-border pb-3">
+    <article>
+      <div className="mb-2 flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[9px] uppercase text-muted-foreground">Manifest entries</p>
-          <p className="mt-1 text-sm font-semibold">{entries.length} scheduled {entries.length === 1 ? "item" : "items"}</p>
+          <p className="font-mono text-[9px] uppercase text-muted-foreground">{entry.format}</p>
+          <h3 className="mt-0.5 text-sm font-semibold leading-snug">{entry.title}</h3>
         </div>
-        <img src={clientConfig.companyLogo} alt="" className="h-7 w-14 object-contain" />
+        <StatusBadge entry={entry} />
       </div>
-      <div className="space-y-5">
-        {entries.map((entry, index) => {
-          const status = getStatus(entry);
-          return (
-            <article key={entry.id} className={cn(index > 0 && "border-t border-border pt-5")}>
-              <div className="mb-3 flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-mono text-[9px] uppercase text-muted-foreground">{entry.id}</p>
-                  <h3 className="mt-1 text-sm font-semibold leading-snug">{entry.title}</h3>
-                </div>
-                <span className={cn("shrink-0 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] uppercase", status === "published" && "border-published/30 bg-published-soft text-published", status === "missed" && "border-missed/30 bg-missed-soft text-missed", status === "scheduled" && "border-scheduled/30 bg-scheduled-soft text-scheduled")}>{status}</span>
-              </div>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[11px]">
-                <div><dt className="font-mono text-[9px] uppercase text-muted-foreground">Format</dt><dd className="mt-0.5 font-medium">{entry.format}</dd></div>
-                <div><dt className="font-mono text-[9px] uppercase text-muted-foreground">Platform</dt><dd className="mt-0.5 font-medium">{entry.platform}</dd></div>
-                <div className="col-span-2"><dt className="font-mono text-[9px] uppercase text-muted-foreground">Scheduled</dt><dd className="mt-0.5 font-medium">{formatScheduled(entry)}</dd></div>
-                {entry.actualPublicationDate && <div className="col-span-2"><dt className="font-mono text-[9px] uppercase text-muted-foreground">Published</dt><dd className="mt-0.5 font-medium text-published">{formatPublished(entry.actualPublicationDate)}</dd></div>}
-              </dl>
-              <div className="mt-3 border-t border-border pt-3">
-                <p className="font-mono text-[9px] uppercase text-muted-foreground">Brief / notes</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-foreground/70">{entry.brief}</p>
-              </div>
-              {entry.publishedPostUrl && <a href={entry.publishedPostUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-primary underline-offset-4 hover:underline">View published post <ExternalLink className="size-3" /></a>}
-            </article>
-          );
-        })}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+        <div><dt className="font-mono text-[9px] uppercase text-muted-foreground">Platform</dt><dd className="mt-0.5 font-medium">{entry.platform}</dd></div>
+        <div><dt className="font-mono text-[9px] uppercase text-muted-foreground">Scheduled</dt><dd className="mt-0.5 font-medium">{formatScheduled(entry)}</dd></div>
+        {entry.actualPublicationDate && <div className="col-span-2"><dt className="font-mono text-[9px] uppercase text-muted-foreground">Published</dt><dd className="mt-0.5 font-medium text-published">{formatPublished(entry.actualPublicationDate)}</dd></div>}
+      </dl>
+      {entry.brief && <div className="mt-2"><p className="font-mono text-[9px] uppercase text-muted-foreground">Notes</p><p className="mt-0.5 text-[11px] leading-relaxed text-foreground/75">{entry.brief}</p></div>}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {onView && (entry.creativeAssetUrl ? (
+          <Button size="sm" className="h-7 rounded-sm text-[11px]" onClick={() => onView(entry)}>
+            {entry.assetType === "video" ? <Play /> : <ImageIcon />}{entry.assetType === "video" ? "View Reel" : "View Static"}
+          </Button>
+        ) : <span className="font-mono text-[9px] uppercase text-muted-foreground">Creative not uploaded yet</span>)}
+        {entry.publishedPostUrl && <a href={entry.publishedPostUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-medium text-primary underline-offset-4 hover:underline">Instagram post <ExternalLink className="size-3" /></a>}
       </div>
-    </div>
+    </article>
   );
 }
 
-function ContentMarker({ entry, dateEntries }: { entry: ContentEntry; dateEntries: ContentEntry[] }) {
+function ContentMarker({ entry, dateEntries, onOpenDay }: { entry: ContentEntry; dateEntries: ContentEntry[]; onOpenDay: () => void }) {
   const [open, setOpen] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const status = getStatus(entry);
-  const openNow = () => { if (closeTimer.current) clearTimeout(closeTimer.current); setOpen(true); };
-  const closeSoon = () => { closeTimer.current = setTimeout(() => setOpen(false), 140); };
+  const openNow = () => { if (timer.current) clearTimeout(timer.current); setOpen(true); };
+  const closeSoon = () => { timer.current = setTimeout(() => setOpen(false), 140); };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -112,104 +59,111 @@ function ContentMarker({ entry, dateEntries }: { entry: ContentEntry; dateEntrie
           onMouseEnter={openNow}
           onMouseLeave={closeSoon}
           onFocus={openNow}
-          className={cn("h-7 w-full justify-start gap-1.5 rounded-sm border px-1.5 py-1 shadow-none", status === "published" && "border-published/25 bg-published-soft text-published hover:bg-published-soft", status === "missed" && "border-missed/25 bg-missed-soft text-missed hover:bg-missed-soft", status === "scheduled" && "border-scheduled/25 bg-scheduled-soft text-scheduled hover:bg-scheduled-soft")}
-          aria-label={`${entry.format}: ${entry.title}. ${status}. View details`}
+          onBlur={closeSoon}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(false); onOpenDay(); }}
+          className={cn("h-6 w-full justify-start gap-1 rounded-sm border px-1 py-0.5 shadow-none", status === "published" && "border-published/25 bg-published-soft text-published hover:bg-published-soft", status === "missed" && "border-missed/25 bg-missed-soft text-missed hover:bg-missed-soft", status === "scheduled" && "border-scheduled/25 bg-scheduled-soft text-scheduled hover:bg-scheduled-soft")}
+          aria-label={`${entry.format}: ${entry.title}. ${status}. Open details`}
         >
-          <img src={clientConfig.companyLogo} alt="" className="h-4 w-5 shrink-0 object-contain" />
+          <img src={clientConfig.companyLogo} alt="" className="h-3.5 w-5 shrink-0 object-contain" />
           <span className="truncate font-mono text-[9px] uppercase">{entry.format === "Static Post" ? "Static" : "Reel"}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent onMouseEnter={openNow} onMouseLeave={closeSoon} side="right" align="start" collisionPadding={16} className="w-[min(21rem,calc(100vw-2rem))] rounded-sm p-4 shadow-xl">
-        <EntryDetails entries={dateEntries} />
+      <PopoverContent onMouseEnter={openNow} onMouseLeave={closeSoon} onOpenAutoFocus={(e) => e.preventDefault()} side="right" align="start" collisionPadding={16} className="w-[min(20rem,calc(100vw-2rem))] rounded-sm p-4 shadow-xl">
+        <div className="max-h-[min(60vh,28rem)] space-y-4 overflow-y-auto">
+          {dateEntries.map((e, i) => <div key={e.id} className={cn(i > 0 && "border-t border-border pt-4")}><EntrySummary entry={e} /></div>)}
+        </div>
       </PopoverContent>
     </Popover>
   );
 }
 
+export function CreativeViewer({ entry, onClose }: { entry: ContentEntry | null; onClose: () => void }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <Dialog open={!!entry} onOpenChange={(o) => { if (!o) { onClose(); setLoaded(false); } }}>
+      <DialogContent className="w-auto max-w-[95vw] gap-3 rounded-sm border-none bg-card p-3 sm:max-w-[95vw]">
+        <DialogHeader className="pr-8">
+          <DialogTitle className="text-sm">{entry?.title}</DialogTitle>
+          <DialogDescription className="font-mono text-[9px] uppercase">{entry?.format}{entry ? ` · ${formatScheduled(entry)}` : ""}</DialogDescription>
+        </DialogHeader>
+        {entry?.creativeAssetUrl && (
+          <div className="relative grid min-h-40 min-w-40 place-items-center">
+            {!loaded && <Loader2 className="absolute size-5 animate-spin text-muted-foreground" />}
+            {entry.assetType === "video" ? (
+              <video src={entry.creativeAssetUrl} controls playsInline autoPlay onLoadedData={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-sm bg-foreground object-contain" />
+            ) : (
+              <img src={entry.creativeAssetUrl} alt={entry.title} onLoad={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-sm object-contain" />
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function ContentCalendar() {
-  const todayIso = getKolkataToday();
-  const kolkataToday = new Date(`${todayIso}T12:00:00+05:30`);
-  const todayYear = kolkataToday.getFullYear();
-  const todayMonth = kolkataToday.getMonth();
-  const [viewDate, setViewDate] = useState(() => new Date(todayYear, todayMonth, 1));
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
-  const years = Array.from({ length: 7 }, (_, index) => todayYear - 3 + index);
-
-  const entriesByDate = useMemo(() => {
-    const map = new Map<string, ContentEntry[]>();
-    for (const entry of contentEntries) {
-      const existing = map.get(entry.scheduledDate) ?? [];
-      map.set(entry.scheduledDate, [...existing, entry]);
-    }
-    return map;
-  }, []);
-
-  const cells = useMemo(() => {
-    const first = new Date(year, month, 1);
-    const mondayOffset = (first.getDay() + 6) % 7;
-    return Array.from({ length: 42 }, (_, index) => new Date(year, month, index - mondayOffset + 1));
-  }, [year, month]);
-
-  const moveMonth = (amount: number) => setViewDate(new Date(year, month + amount, 1));
-  const goToday = () => setViewDate(new Date(todayYear, todayMonth, 1));
+  const cal = useMonthCalendar();
+  const { data: entries = [], isLoading } = useEntries();
+  const byDate = useMemo(() => groupByDate(entries), [entries]);
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<ContentEntry | null>(null);
+  const dayEntries = openDay ? byDate.get(openDay) ?? [] : [];
 
   return (
     <section aria-labelledby="calendar-title" className="mx-auto max-w-[1400px] animate-enter">
-      <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_auto_1fr] lg:items-end">
-        <div className="flex items-center gap-2 lg:justify-self-start">
-          <Button variant="outline" onClick={goToday} className="rounded-sm shadow-none">Today</Button>
-          <div className="flex overflow-hidden rounded-sm border border-border bg-background">
-            <Button variant="ghost" size="icon" onClick={() => moveMonth(-1)} className="rounded-none border-r border-border" aria-label="Previous month"><ChevronLeft /></Button>
-            <Button variant="ghost" size="icon" onClick={() => moveMonth(1)} className="rounded-none" aria-label="Next month"><ChevronRight /></Button>
-          </div>
-        </div>
+      <MonthNav cal={cal} eyebrow="Monthly schedule" />
 
-        <div className="text-center lg:row-start-1">
-          <p className="mb-1 font-mono text-[9px] uppercase text-muted-foreground">Monthly schedule</p>
-          <h2 id="calendar-title" className="text-2xl font-semibold">{MONTHS[month]} {year}</h2>
-        </div>
-
-        <div className="flex items-center gap-2 lg:justify-self-end">
-          <Select value={String(month)} onValueChange={(value) => setViewDate(new Date(year, Number(value), 1))}>
-            <SelectTrigger className="w-[8.5rem] rounded-sm shadow-none" aria-label="Select month"><SelectValue /></SelectTrigger>
-            <SelectContent>{MONTHS.map((name, index) => <SelectItem key={name} value={String(index)}>{name}</SelectItem>)}</SelectContent>
-          </Select>
-          <Select value={String(year)} onValueChange={(value) => setViewDate(new Date(Number(value), month, 1))}>
-            <SelectTrigger className="w-[6.5rem] rounded-sm shadow-none" aria-label="Select year"><SelectValue /></SelectTrigger>
-            <SelectContent>{years.map((option) => <SelectItem key={option} value={String(option)}>{option}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[9px] uppercase text-muted-foreground lg:justify-end">
+      <div className="mb-2.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 font-mono text-[9px] uppercase text-muted-foreground lg:justify-end">
+        {isLoading && <span className="flex items-center gap-1.5"><Loader2 className="size-3 animate-spin" /> Loading</span>}
         <span className="flex items-center gap-1.5"><CircleCheck className="size-3 text-published" /> Published</span>
         <span className="flex items-center gap-1.5"><CircleX className="size-3 text-missed" /> Missed</span>
         <span className="flex items-center gap-1.5"><CircleDashed className="size-3 text-scheduled" /> Scheduled</span>
       </div>
 
       <div className="overflow-x-auto border-l border-t border-border bg-card shadow-calendar">
-        <div className="grid min-w-[760px] grid-cols-7">
-          {WEEKDAYS.map((day) => <div key={day} className="border-b border-r border-border bg-muted/60 px-3 py-2.5 font-mono text-[9px] uppercase text-muted-foreground">{day}</div>)}
-          {cells.map((date) => {
-            const dateIso = isoDate(date);
-            const entries = entriesByDate.get(dateIso) ?? [];
-            const dateStatus = getDateStatus(entries);
-            const isCurrentMonth = date.getMonth() === month;
-            const isToday = dateIso === todayIso;
+        <div className="grid min-w-[700px] grid-cols-7">
+          {WEEKDAYS.map((d) => <div key={d} className="border-b border-r border-border bg-muted/60 px-2.5 py-1.5 font-mono text-[9px] uppercase text-muted-foreground">{d}</div>)}
+          {cal.cells.map((date) => {
+            const iso = isoDate(date);
+            const list = byDate.get(iso) ?? [];
+            const inMonth = date.getMonth() === cal.month;
+            const status = inMonth ? getDateStatus(list) : undefined;
+            const isToday = iso === cal.todayIso;
+            const clickable = inMonth && list.length > 0;
             return (
-              <div key={dateIso} className={cn("relative min-h-28 border-b border-r border-border p-2.5 sm:min-h-32", !isCurrentMonth && "bg-muted/25 text-muted-foreground/40", isCurrentMonth && "bg-card", dateStatus === "published" && "shadow-[inset_0_0_0_1.5px_var(--published)]", dateStatus === "missed" && "shadow-[inset_0_0_0_1.5px_var(--missed)]", dateStatus === "scheduled" && "shadow-[inset_0_0_0_1.5px_var(--scheduled)]")}>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className={cn("text-xs font-medium", isToday && "grid size-6 place-items-center rounded-full bg-primary text-primary-foreground")}>{String(date.getDate()).padStart(2, "0")}</span>
+              <div
+                key={iso}
+                role={clickable ? "button" : undefined}
+                tabIndex={clickable ? 0 : undefined}
+                onClick={clickable ? () => setOpenDay(iso) : undefined}
+                onKeyDown={clickable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenDay(iso); } } : undefined}
+                aria-label={clickable ? `${formatDateLabel(iso)}: ${list.length} content ${list.length === 1 ? "entry" : "entries"}` : undefined}
+                className={cn("relative min-h-[4.75rem] border-b border-r border-border p-1.5 sm:min-h-[5.25rem]", !inMonth && "bg-muted/25 text-muted-foreground/40", inMonth && "bg-card", clickable && "cursor-pointer hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring", status === "published" && "shadow-[inset_0_0_0_1.5px_var(--published)]", status === "missed" && "shadow-[inset_0_0_0_1.5px_var(--missed)]", status === "scheduled" && "shadow-[inset_0_0_0_1.5px_var(--scheduled)]")}
+              >
+                <div className="mb-1 flex items-center justify-between">
+                  <span className={cn("text-xs font-medium", isToday && "grid size-5 place-items-center rounded-full bg-primary text-[11px] text-primary-foreground")}>{String(date.getDate()).padStart(2, "0")}</span>
                   {isToday && <span className="font-mono text-[8px] uppercase text-muted-foreground">Today</span>}
                 </div>
-                {isCurrentMonth && entries.length > 0 && <div className="space-y-1">{entries.slice(0, 2).map((entry) => <ContentMarker key={entry.id} entry={entry} dateEntries={entries} />)}{entries.length > 2 && <p className="pl-1 font-mono text-[9px] text-muted-foreground">+{entries.length - 2} more</p>}</div>}
+                {clickable && <div className="space-y-1">{list.slice(0, 2).map((e) => <ContentMarker key={e.id} entry={e} dateEntries={list} onOpenDay={() => setOpenDay(iso)} />)}{list.length > 2 && <p className="pl-1 font-mono text-[9px] text-muted-foreground">+{list.length - 2} more</p>}</div>}
               </div>
             );
           })}
         </div>
       </div>
-      <p className="mt-3 text-center font-mono text-[9px] uppercase text-muted-foreground sm:text-left">Asia/Kolkata · Sample content for Phase 1</p>
+      <p className="mt-2 text-center font-mono text-[9px] uppercase text-muted-foreground sm:text-left">Asia/Kolkata · Hover for a summary, click a date for creatives</p>
+
+      <Dialog open={!!openDay} onOpenChange={(o) => !o && setOpenDay(null)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto rounded-sm sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base">{openDay && formatDateLabel(openDay)}</DialogTitle>
+            <DialogDescription className="font-mono text-[9px] uppercase">{dayEntries.length} content {dayEntries.length === 1 ? "entry" : "entries"}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {dayEntries.map((e, i) => <div key={e.id} className={cn(i > 0 && "border-t border-border pt-4")}><EntrySummary entry={e} onView={setViewing} /></div>)}
+          </div>
+        </DialogContent>
+      </Dialog>
+      <CreativeViewer entry={viewing} onClose={() => setViewing(null)} />
     </section>
   );
 }
