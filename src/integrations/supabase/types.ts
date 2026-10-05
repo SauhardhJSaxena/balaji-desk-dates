@@ -14,7 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      content_entries: {
+        Row: {
+          actual_publication_date: string | null
+          asset_path: string | null
+          asset_type: string | null
+          asset_uploaded_at: string | null
+          brief: string
+          client_id: string
+          created_at: string
+          format: string
+          id: string
+          platform: string
+          published_post_url: string | null
+          scheduled_date: string
+          scheduled_time: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          actual_publication_date?: string | null
+          asset_path?: string | null
+          asset_type?: string | null
+          asset_uploaded_at?: string | null
+          brief?: string
+          client_id?: string
+          created_at?: string
+          format: string
+          id?: string
+          platform?: string
+          published_post_url?: string | null
+          scheduled_date: string
+          scheduled_time?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          actual_publication_date?: string | null
+          asset_path?: string | null
+          asset_type?: string | null
+          asset_uploaded_at?: string | null
+          brief?: string
+          client_id?: string
+          created_at?: string
+          format?: string
+          id?: string
+          platform?: string
+          published_post_url?: string | null
+          scheduled_date?: string
+          scheduled_time?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
