@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Loader2, NotebookPen, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getReminders, saveReminders } from "@/lib/reminders.functions";
 
 export function ControlNotes() {
+  const queryClient = useQueryClient();
   const get = useServerFn(getReminders);
   const save = useServerFn(saveReminders);
   const query = useQuery({ queryKey: ["control-reminders"], queryFn: () => get(), refetchOnWindowFocus: false, retry: false });
@@ -27,7 +28,7 @@ export function ControlNotes() {
     setSaving(true); setError(null);
     try {
       const result = await save({ data: { body: value, expectedUpdatedAt: query.data.updatedAt } });
-      query.client.setQueryData(["control-reminders"], result);
+      queryClient.setQueryData(["control-reminders"], result);
       setDraft(null); setSaved(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save notes. Please try again."); }
     finally { setSaving(false); }

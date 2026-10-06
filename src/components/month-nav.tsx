@@ -5,12 +5,12 @@ import { MONTHS, type useMonthCalendar } from "@/lib/calendar";
 
 export function MonthNav({ cal, eyebrow }: { cal: ReturnType<typeof useMonthCalendar>; eyebrow: string }) {
   return (
-    <div className="mb-3 grid gap-3 lg:grid-cols-[1fr_auto_1fr] lg:items-end">
+    <div className="mb-4 grid justify-items-center gap-3 lg:grid-cols-[1fr_auto_1fr] lg:items-end">
       <div className="flex items-center gap-2 lg:justify-self-start">
-        <Button variant="outline" size="sm" onClick={cal.goToday} className="rounded-sm shadow-none">Today</Button>
-        <div className="flex overflow-hidden rounded-sm border border-border bg-background">
-          <Button variant="ghost" size="icon" onClick={() => cal.move(-1)} className="size-8 rounded-none border-r border-border" aria-label="Previous month"><ChevronLeft /></Button>
-          <Button variant="ghost" size="icon" onClick={() => cal.move(1)} className="size-8 rounded-none" aria-label="Next month"><ChevronRight /></Button>
+        <Button variant="outline" size="sm" onClick={cal.goToday} className="glass-control rounded-full">Today</Button>
+        <div className="flex gap-1">
+          <Button variant="outline" size="icon" onClick={() => cal.move(-1)} className="glass-control size-8 rounded-full" aria-label="Previous month"><ChevronLeft /></Button>
+          <Button variant="outline" size="icon" onClick={() => cal.move(1)} className="glass-control size-8 rounded-full" aria-label="Next month"><ChevronRight /></Button>
         </div>
       </div>
       <div className="text-center lg:row-start-1 lg:col-start-2">
@@ -19,11 +19,11 @@ export function MonthNav({ cal, eyebrow }: { cal: ReturnType<typeof useMonthCale
       </div>
       <div className="flex items-center gap-2 lg:justify-self-end">
         <Select value={String(cal.month)} onValueChange={(v) => cal.setMonth(Number(v))}>
-          <SelectTrigger className="h-8 w-[8.5rem] rounded-sm shadow-none" aria-label="Select month"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="glass-control h-8 w-[8.5rem] rounded-full" aria-label="Select month"><SelectValue /></SelectTrigger>
           <SelectContent>{MONTHS.map((n, i) => <SelectItem key={n} value={String(i)}>{n}</SelectItem>)}</SelectContent>
         </Select>
         <Select value={String(cal.year)} onValueChange={(v) => cal.setYear(Number(v))}>
-          <SelectTrigger className="h-8 w-[6.5rem] rounded-sm shadow-none" aria-label="Select year"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="glass-control h-8 w-[6.5rem] rounded-full" aria-label="Select year"><SelectValue /></SelectTrigger>
           <SelectContent>{cal.years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
         </Select>
       </div>
