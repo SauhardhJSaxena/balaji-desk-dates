@@ -13,6 +13,7 @@ export type ClientConfig = {
 export const agencyConfig = {
   companyName: "Creative Desk",
   companyLogo: creativeDeskLogo.url,
+  contactEmail: "",
 };
 
 export const clientConfig: ClientConfig = {

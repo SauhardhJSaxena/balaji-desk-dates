@@ -10,3 +10,6 @@
 <!-- LOVABLE:END -->
 
 - Keep client configuration and content entries in dedicated data modules so calendar presentation remains independent of editable content.
+- Share one root theme provider across dashboards so preference and popup themes stay consistent on navigation.
+- Keep reminders in a separate RLS-locked table, reachable only after validating the existing encrypted Control session, so private agency notes never enter public calendar data.
+- Save reminders explicitly with an updated-at concurrency check so another device cannot silently overwrite newer notes.

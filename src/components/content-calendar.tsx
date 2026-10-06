@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export function StatusBadge({ entry }: { entry: ContentEntry }) {
   const status = getStatus(entry);
-  return <span className={cn("shrink-0 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] uppercase", status === "published" && "border-published/30 bg-published-soft text-published", status === "missed" && "border-missed/30 bg-missed-soft text-missed", status === "scheduled" && "border-scheduled/30 bg-scheduled-soft text-scheduled")}>{status}</span>;
+  return <span className={cn("shrink-0 rounded-xl border px-1.5 py-0.5 font-mono text-[9px] uppercase", status === "published" && "border-published/30 bg-published-soft text-published", status === "missed" && "border-missed/30 bg-missed-soft text-missed", status === "scheduled" && "border-scheduled/30 bg-scheduled-soft text-scheduled")}>{status}</span>;
 }
 
 function EntrySummary({ entry, onView }: { entry: ContentEntry; onView?: (e: ContentEntry) => void }) {
@@ -34,7 +34,7 @@ function EntrySummary({ entry, onView }: { entry: ContentEntry; onView?: (e: Con
       {entry.brief && <div className="mt-2"><p className="font-mono text-[9px] uppercase text-muted-foreground">Notes</p><p className="mt-0.5 text-[11px] leading-relaxed text-foreground/75">{entry.brief}</p></div>}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {onView && (entry.creativeAssetUrl ? (
-          <Button size="sm" className="h-7 rounded-sm text-[11px]" onClick={() => onView(entry)}>
+          <Button size="sm" className="h-7 rounded-xl text-[11px]" onClick={() => onView(entry)}>
             {entry.assetType === "video" ? <Play /> : <ImageIcon />}{entry.assetType === "video" ? "View Reel" : "View Static"}
           </Button>
         ) : <span className="font-mono text-[9px] uppercase text-muted-foreground">Creative not uploaded yet</span>)}
@@ -61,14 +61,14 @@ function ContentMarker({ entry, dateEntries, onOpenDay }: { entry: ContentEntry;
           onFocus={openNow}
           onBlur={closeSoon}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(false); onOpenDay(); }}
-          className={cn("h-6 w-full justify-start gap-1 rounded-sm border px-1 py-0.5 shadow-none", status === "published" && "border-published/25 bg-published-soft text-published hover:bg-published-soft", status === "missed" && "border-missed/25 bg-missed-soft text-missed hover:bg-missed-soft", status === "scheduled" && "border-scheduled/25 bg-scheduled-soft text-scheduled hover:bg-scheduled-soft")}
+          className={cn("h-6 w-full justify-start gap-1 rounded-xl border px-1 py-0.5 shadow-none", status === "published" && "border-published/25 bg-published-soft text-published hover:bg-published-soft", status === "missed" && "border-missed/25 bg-missed-soft text-missed hover:bg-missed-soft", status === "scheduled" && "border-scheduled/25 bg-scheduled-soft text-scheduled hover:bg-scheduled-soft")}
           aria-label={`${entry.format}: ${entry.title}. ${status}. Open details`}
         >
           <img src={clientConfig.companyLogo} alt="" className="h-3.5 w-5 shrink-0 object-contain" />
           <span className="truncate font-mono text-[9px] uppercase">{entry.format === "Static Post" ? "Static" : "Reel"}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent onMouseEnter={openNow} onMouseLeave={closeSoon} onOpenAutoFocus={(e) => e.preventDefault()} side="right" align="start" collisionPadding={16} className="w-[min(20rem,calc(100vw-2rem))] rounded-sm p-4 shadow-xl">
+      <PopoverContent onMouseEnter={openNow} onMouseLeave={closeSoon} onOpenAutoFocus={(e) => e.preventDefault()} side="right" align="start" collisionPadding={16} className="w-[min(20rem,calc(100vw-2rem))] glass-panel rounded-2xl p-4">
         <div className="max-h-[min(60vh,28rem)] space-y-4 overflow-y-auto">
           {dateEntries.map((e, i) => <div key={e.id} className={cn(i > 0 && "border-t border-border pt-4")}><EntrySummary entry={e} /></div>)}
         </div>
@@ -81,7 +81,7 @@ export function CreativeViewer({ entry, onClose }: { entry: ContentEntry | null;
   const [loaded, setLoaded] = useState(false);
   return (
     <Dialog open={!!entry} onOpenChange={(o) => { if (!o) { onClose(); setLoaded(false); } }}>
-      <DialogContent className="w-auto max-w-[95vw] gap-3 rounded-sm border-none bg-card p-3 sm:max-w-[95vw]">
+      <DialogContent className="glass-panel w-auto max-w-[95vw] gap-3 rounded-3xl border-none bg-card p-3 sm:max-w-[95vw]">
         <DialogHeader className="pr-8">
           <DialogTitle className="text-sm">{entry?.title}</DialogTitle>
           <DialogDescription className="font-mono text-[9px] uppercase">{entry?.format}{entry ? ` · ${formatScheduled(entry)}` : ""}</DialogDescription>
@@ -90,9 +90,9 @@ export function CreativeViewer({ entry, onClose }: { entry: ContentEntry | null;
           <div className="relative grid min-h-40 min-w-40 place-items-center">
             {!loaded && <Loader2 className="absolute size-5 animate-spin text-muted-foreground" />}
             {entry.assetType === "video" ? (
-              <video src={entry.creativeAssetUrl} controls playsInline autoPlay onLoadedData={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-sm bg-foreground object-contain" />
+              <video src={entry.creativeAssetUrl} controls playsInline autoPlay onLoadedData={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-xl bg-foreground object-contain" />
             ) : (
-              <img src={entry.creativeAssetUrl} alt={entry.title} onLoad={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-sm object-contain" />
+              <img src={entry.creativeAssetUrl} alt={entry.title} onLoad={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-xl object-contain" />
             )}
           </div>
         )}
@@ -120,9 +120,9 @@ export function ContentCalendar() {
         <span className="flex items-center gap-1.5"><CircleDashed className="size-3 text-scheduled" /> Scheduled</span>
       </div>
 
-      <div className="overflow-x-auto border-l border-t border-border bg-card shadow-calendar">
-        <div className="grid min-w-[700px] grid-cols-7">
-          {WEEKDAYS.map((d) => <div key={d} className="border-b border-r border-border bg-muted/60 px-2.5 py-1.5 font-mono text-[9px] uppercase text-muted-foreground">{d}</div>)}
+      <div className="glass-panel calendar-shell overflow-x-auto">
+        <div className="grid min-w-[350px] grid-cols-7">
+          {WEEKDAYS.map((d) => <div key={d} className="border-b border-border bg-muted/40 px-1.5 py-2 font-mono text-[9px] uppercase text-muted-foreground">{d}</div>)}
           {cal.cells.map((date) => {
             const iso = isoDate(date);
             const list = byDate.get(iso) ?? [];
@@ -138,10 +138,10 @@ export function ContentCalendar() {
                 onClick={clickable ? () => setOpenDay(iso) : undefined}
                 onKeyDown={clickable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenDay(iso); } } : undefined}
                 aria-label={clickable ? `${formatDateLabel(iso)}: ${list.length} content ${list.length === 1 ? "entry" : "entries"}` : undefined}
-                className={cn("relative min-h-[4.75rem] border-b border-r border-border p-1.5 sm:min-h-[5.25rem]", !inMonth && "bg-muted/25 text-muted-foreground/40", inMonth && "bg-card", clickable && "cursor-pointer hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring", status === "published" && "shadow-[inset_0_0_0_1.5px_var(--published)]", status === "missed" && "shadow-[inset_0_0_0_1.5px_var(--missed)]", status === "scheduled" && "shadow-[inset_0_0_0_1.5px_var(--scheduled)]")}
+                className={cn("relative min-h-[4.75rem] calendar-cell border-b border-r border-border/60 p-1.5 sm:min-h-[5.25rem]", !inMonth && "bg-muted/25 text-muted-foreground/40", inMonth && "bg-card/30", clickable && "cursor-pointer hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring", status === "published" && "cell-published", status === "missed" && "cell-missed", status === "scheduled" && "cell-scheduled")}
               >
                 <div className="mb-1 flex items-center justify-between">
-                  <span className={cn("text-xs font-medium", isToday && "grid size-5 place-items-center rounded-full bg-primary text-[11px] text-primary-foreground")}>{String(date.getDate()).padStart(2, "0")}</span>
+                  <span className={cn("text-xs font-medium", isToday && "grid size-6 place-items-center rounded-full bg-primary text-[11px] text-primary-foreground")}>{String(date.getDate()).padStart(2, "0")}</span>
                   {isToday && <span className="font-mono text-[8px] uppercase text-muted-foreground">Today</span>}
                 </div>
                 {clickable && <div className="space-y-1">{list.slice(0, 2).map((e) => <ContentMarker key={e.id} entry={e} dateEntries={list} onOpenDay={() => setOpenDay(iso)} />)}{list.length > 2 && <p className="pl-1 font-mono text-[9px] text-muted-foreground">+{list.length - 2} more</p>}</div>}
@@ -150,10 +150,10 @@ export function ContentCalendar() {
           })}
         </div>
       </div>
-      <p className="mt-2 text-center font-mono text-[9px] uppercase text-muted-foreground sm:text-left">Asia/Kolkata · Hover for a summary, click a date for creatives</p>
+      <p className="mt-2 text-center font-mono text-[9px] uppercase text-muted-foreground sm:text-left">Creative Desk</p>
 
       <Dialog open={!!openDay} onOpenChange={(o) => !o && setOpenDay(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto rounded-sm sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto glass-panel rounded-3xl sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base">{openDay && formatDateLabel(openDay)}</DialogTitle>
             <DialogDescription className="font-mono text-[9px] uppercase">{dayEntries.length} content {dayEntries.length === 1 ? "entry" : "entries"}</DialogDescription>

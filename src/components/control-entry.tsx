@@ -38,11 +38,11 @@ export function ControlEntry() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Open Control Dashboard" className="fixed bottom-4 right-4 z-40 grid size-10 place-items-center rounded-full border border-border bg-card/90 opacity-70 shadow-sm backdrop-blur transition-opacity hover:opacity-100 focus-visible:opacity-100">
+      <Button type="button" variant="outline" size="icon" onClick={() => setOpen(true)} aria-label="Open Control Dashboard" title="Control Dashboard" className="glass-control fixed bottom-4 right-4 z-40 grid size-11 place-items-center rounded-full opacity-80 transition-opacity hover:opacity-100 focus-visible:opacity-100">
         <img src={agencyConfig.companyLogo} alt="" className="size-6 object-contain" />
-      </button>
+      </Button>
       <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setError(false); setPassword(""); } }}>
-        <DialogContent className="rounded-sm sm:max-w-sm">
+        <DialogContent className="glass-panel rounded-3xl sm:max-w-sm">
           <DialogHeader className="items-center text-center sm:text-center">
             <img src={agencyConfig.companyLogo} alt="" className="mb-1 h-10 object-contain" />
             <DialogTitle>Control Dashboard</DialogTitle>
@@ -51,13 +51,13 @@ export function ControlEntry() {
           <form onSubmit={onSubmit} className="mx-auto w-full max-w-64 space-y-3 text-center">
             <Label htmlFor="control-password" className="justify-center">Password</Label>
             <div className="relative">
-              <Input id="control-password" type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" autoFocus className="rounded-sm pr-9 text-center" aria-invalid={error} />
-              <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-0 grid w-9 place-items-center text-muted-foreground hover:text-foreground" aria-label={show ? "Hide password" : "Show password"}>
+              <Input id="control-password" type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" autoFocus className="rounded-full pr-9 text-center" aria-invalid={error} />
+              <Button type="button" variant="ghost" size="icon" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-0 grid w-9 place-items-center rounded-full text-muted-foreground hover:text-foreground" aria-label={show ? "Hide password" : "Show password"}>
                 {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
+              </Button>
             </div>
             {error && <p role="alert" className="text-xs text-destructive">Incorrect password. Please try again.</p>}
-            <Button type="submit" disabled={busy || !password} className="w-full rounded-sm">{busy && <Loader2 className="animate-spin" />}Unlock</Button>
+            <Button type="submit" disabled={busy || !password} className="w-full rounded-full">{busy && <Loader2 className="animate-spin" />}Unlock</Button>
           </form>
         </DialogContent>
       </Dialog>
