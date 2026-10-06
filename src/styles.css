@@ -67,12 +67,16 @@
   --color-scheduled-soft: var(--scheduled-soft);
   --font-sans: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  --shadow-calendar: 0 20px 45px -34px color-mix(in oklab, var(--foreground) 28%, transparent);
+  --shadow-calendar: var(--glass-shadow);
 }
 
 :root {
-  --radius: 0.375rem;
-  --background: oklch(0.982 0.003 255);
+  --glass-surface: oklch(1 0 0 / 66%);
+  --glass-border: oklch(1 0 0 / 85%);
+  --glass-reflection: oklch(1 0 0 / 90%);
+  --glass-shadow: 0 14px 40px -24px oklch(0.25 0.035 240 / 24%), inset 0 1px 0 var(--glass-reflection);
+  --radius: 1rem;
+  --background: oklch(0.973 0.007 220);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
@@ -113,6 +117,11 @@
 }
 
 .dark {
+  --glass-surface: oklch(0.25 0.018 240 / 80%);
+  --glass-border: oklch(0.65 0.018 240 / 22%);
+  --glass-reflection: oklch(0.9 0.01 230 / 10%);
+  --glass-shadow: 0 14px 40px -24px oklch(0.08 0.01 240 / 65%), inset 0 1px 0 var(--glass-reflection);
+  color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
@@ -177,4 +186,36 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-enter { animation: none; }
+}
+
+@utility glass-panel {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(120%);
+}
+@utility glass-control {
+  background: var(--glass-surface);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-reflection), 0 2px 6px color-mix(in oklab, var(--foreground) 5%, transparent);
+  backdrop-filter: blur(12px);
+}
+@utility cell-published { box-shadow: inset 0 0 0 1.5px var(--published); }
+@utility cell-missed { box-shadow: inset 0 0 0 1.5px var(--missed); }
+@utility cell-scheduled { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--scheduled) 45%, transparent); }
+.calendar-cell { border-radius: 0.6rem; }
+.calendar-shell > div { gap: 3px; padding: 6px; }
+[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="popover-content"], [data-slot="select-content"] {
+  background: var(--glass-surface);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(24px) saturate(120%);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.25rem;
+}
+button[data-slot="button"] { border-radius: 999px; }
+input, textarea, [data-slot="select-trigger"] { background-color: color-mix(in oklab, var(--background) 65%, transparent); }
+@media (max-width: 480px) {
+  .calendar-shell > div { gap: 2px; padding: 4px; }
+  .calendar-cell { padding: 4px; }
 }
