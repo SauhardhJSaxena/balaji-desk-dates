@@ -71,6 +71,24 @@ export type Database = {
         }
         Relationships: []
       }
+      control_reminders: {
+        Row: {
+          body: string
+          client_id: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          client_id?: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          client_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
