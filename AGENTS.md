@@ -13,3 +13,6 @@
 - Share one root theme provider across dashboards so preference and popup themes stay consistent on navigation.
 - Keep reminders in a separate RLS-locked table, reachable only after validating the existing encrypted Control session, so private agency notes never enter public calendar data.
 - Save reminders explicitly with an updated-at concurrency check so another device cannot silently overwrite newer notes.
+- Use one shared CreativeViewer for client creatives and Control draft previews, with react-zoom-pan-pinch for bounded image gestures, so sizing and zoom fixes stay consistent.
+- Keep query validation in a shared schema and sending in a dedicated server function with a fixed recipient/template; leave sends blocked until managed email domain and recipient are configured to avoid fake acceptance.
+- Use the shared BrandLockup for dashboard headers so the light backing and original logo proportions stay consistent across themes.

@@ -13,6 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { MonthNav } from "@/components/month-nav";
+import { CreativeViewer } from "@/components/creative-viewer";
 import { StatusBadge } from "@/components/content-calendar";
 import { clientConfig } from "@/data/client";
 import { getDateStatus, type ContentEntry, type ContentFormat, type PublicationStatus } from "@/data/content";
@@ -81,6 +82,7 @@ function uploadWithProgress(url: string, file: File, onProgress: (n: number) => 
 function EntryEditor({ draft, setDraft, onCancel, onSaved }: { draft: Draft; setDraft: (d: Draft) => void; onCancel: () => void; onSaved: () => void }) {
   const save = useServerFn(saveEntry);
   const getUpload = useServerFn(createUploadUrl);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -179,9 +181,12 @@ function EntryEditor({ draft, setDraft, onCancel, onSaved }: { draft: Draft; set
           <Label>Creative ({kind === "image" ? "image, max 20 MB" : "video, max 100 MB"})</Label>
           {draft.assetPath && <Button type="button" variant="ghost" size="sm" className="h-7 text-destructive" onClick={() => setDraft({ ...draft, assetPath: null, assetType: null, previewUrl: null })}><X />Remove</Button>}
         </div>
-        {draft.previewUrl && (draft.assetType === "video"
-          ? <video src={draft.previewUrl} controls className="mx-auto max-h-52 rounded-xl bg-foreground" />
-          : <img src={draft.previewUrl} alt="Creative preview" className="mx-auto max-h-52 rounded-xl object-contain" />)}
+        {draft.previewUrl && <>
+          <Button type="button" variant="ghost" className="h-auto w-full p-0" aria-label="Open creative preview" onClick={() => setPreviewOpen(true)}>
+            {draft.assetType === "video" ? <span className="py-4">View Reel</span> : <img src={draft.previewUrl} alt="Creative preview" className="mx-auto max-h-52 max-w-full rounded-[12px] object-contain" />}
+          </Button>
+          <CreativeViewer entry={previewOpen ? { id: draft.id ?? "draft", clientId: clientConfig.id, title: draft.title || "Creative preview", format: draft.format, scheduledDate: draft.scheduledDate, scheduledTime: draft.scheduledTime || undefined, platform: draft.platform, publicationStatus: draft.status, brief: draft.brief, creativeAssetUrl: draft.previewUrl, assetType: draft.assetType ?? undefined } : null} onClose={() => setPreviewOpen(false)} />
+        </>}
         {progress !== null && <div className="space-y-1"><Progress value={progress} /><p className="text-center font-mono text-[9px] uppercase text-muted-foreground">Uploading {progress}%</p></div>}
         <label className={cn("flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs font-medium hover:bg-muted", progress !== null && "pointer-events-none opacity-50")}>
           <Upload className="size-3.5" />{draft.assetPath ? "Replace file" : "Upload file"}
