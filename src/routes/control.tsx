@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AdminCalendar } from "@/components/admin-calendar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ControlNotes } from "@/components/control-notes";
-import { agencyConfig, clientConfig } from "@/data/client";
+import { BrandLockup } from "@/components/brand-lockup";
 import { adminStatus, lockControl } from "@/lib/content.functions";
 
 export const Route = createFileRoute("/control")({
@@ -36,17 +36,15 @@ function ControlPage() {
   const qc = useQueryClient();
   return (
     <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 lg:px-10">
-      <header className="mx-auto mb-6 flex max-w-[1400px] flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="flex items-center gap-3">
-          <img src={agencyConfig.companyLogo} alt="Creative Desk" className="h-9 object-contain" />
-          <span className="font-mono text-muted-foreground">×</span>
-          <img src={clientConfig.companyLogo} alt="Balaji Ship Cargo Ltd." className="h-8 object-contain" />
+      <header className="mx-auto mb-6 flex max-w-[1400px] flex-col items-stretch justify-between gap-4 border-b border-border pb-4 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 items-center gap-3">
+          <BrandLockup />
           <div className="ml-2 hidden sm:block">
             <h1 className="text-sm font-semibold">Control Dashboard</h1>
             <p className="font-mono text-[9px] uppercase text-muted-foreground">Click any date to add or edit content</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
           <ThemeToggle />
           <Button asChild variant="ghost" size="sm" className="rounded-full"><Link to="/">Client view</Link></Button>
           <Button variant="outline" size="sm" className="glass-control rounded-full" onClick={async () => { await lock(); qc.clear(); navigate({ to: "/", replace: true }); }}><LogOut />Log out</Button>

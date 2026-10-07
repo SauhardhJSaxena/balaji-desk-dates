@@ -4,6 +4,7 @@ import { CircleCheck, CircleDashed, CircleX, ExternalLink, Image as ImageIcon, L
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CreativeViewer } from "@/components/creative-viewer";
 import { MonthNav } from "@/components/month-nav";
 import { clientConfig } from "@/data/client";
 import { getDateStatus, getStatus, type ContentEntry } from "@/data/content";
@@ -77,29 +78,7 @@ function ContentMarker({ entry, dateEntries, onOpenDay }: { entry: ContentEntry;
   );
 }
 
-export function CreativeViewer({ entry, onClose }: { entry: ContentEntry | null; onClose: () => void }) {
-  const [loaded, setLoaded] = useState(false);
-  return (
-    <Dialog open={!!entry} onOpenChange={(o) => { if (!o) { onClose(); setLoaded(false); } }}>
-      <DialogContent className="glass-panel w-auto max-w-[95vw] gap-3 rounded-3xl border-none bg-card p-3 sm:max-w-[95vw]">
-        <DialogHeader className="pr-8">
-          <DialogTitle className="text-sm">{entry?.title}</DialogTitle>
-          <DialogDescription className="font-mono text-[9px] uppercase">{entry?.format}{entry ? ` · ${formatScheduled(entry)}` : ""}</DialogDescription>
-        </DialogHeader>
-        {entry?.creativeAssetUrl && (
-          <div className="relative grid min-h-40 min-w-40 place-items-center">
-            {!loaded && <Loader2 className="absolute size-5 animate-spin text-muted-foreground" />}
-            {entry.assetType === "video" ? (
-              <video src={entry.creativeAssetUrl} controls playsInline autoPlay onLoadedData={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-xl bg-foreground object-contain" />
-            ) : (
-              <img src={entry.creativeAssetUrl} alt={entry.title} onLoad={() => setLoaded(true)} className="max-h-[80vh] max-w-[90vw] rounded-xl object-contain" />
-            )}
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
+export { CreativeViewer } from "@/components/creative-viewer";
 
 export function ContentCalendar() {
   const cal = useMonthCalendar();
