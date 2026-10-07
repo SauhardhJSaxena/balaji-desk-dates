@@ -1,5 +1,6 @@
-# Dashboard update
-- [ ] Shared persistent light/dark theme and rounded glass styling on both dashboards.
-- [ ] Client-only contact section and Creative Desk footer branding; real email awaits user.
-- [ ] Private saved Control reminders with secure persistence.
-- [ ] Verify theme, calendar editing, notes persistence and access restrictions.
+# Dashboard fixes
+- [ ] Centre and fit shared creative viewer; add bounded image pinch, double-tap, pan and reset.
+- [ ] Shared light logo container on client and Control headers.
+- [ ] Client-only validated query form with secure sending and truthful configuration states.
+- [ ] Verify viewer, both themes, and existing routing tests.
+- [ ] End-to-end email acceptance test — blocked until sender domain and recipient are provided.
