@@ -13,7 +13,7 @@ function CreativeMedia({ entry }: { entry: ContentEntry }) {
   const loading = !loaded && !failed ? <Loader2 aria-label="Loading creative" className="pointer-events-none absolute left-1/2 top-1/2 size-5 animate-spin text-muted-foreground" /> : null;
   if (failed) return <p role="alert" className="p-6 text-sm text-destructive">Could not load this creative. Close and reopen to try again.</p>;
   if (entry.assetType === "video") return <div className="relative grid min-w-0 place-items-center">{loading}<video src={entry.creativeAssetUrl} controls playsInline onLoadedData={() => setLoaded(true)} onError={() => setFailed(true)} className="creative-video" /></div>;
-  return <TransformWrapper initialScale={1} minScale={1} maxScale={4} limitToBounds centerZoomedOut doubleClick={{ mode: "toggle", step: 1 }} wheel={{ wheelDisabled: true }} panning={{ velocityDisabled: true }} zoomAnimation={{ disabled: true }} alignmentAnimation={{ disabled: true }}>
+  return <TransformWrapper initialScale={1} minScale={1} maxScale={4} limitToBounds centerZoomedOut doubleClick={{ mode: "toggle", step: 1, animationTime: 0 }} wheel={{ wheelDisabled: true }} panning={{ velocityDisabled: true }} zoomAnimation={{ disabled: true }} autoAlignment={{ animationTime: 0 }}>
     {({ zoomIn, zoomOut, resetTransform }) => <>
       <div className="mb-2 flex justify-center gap-2">
         <Button variant="outline" size="icon" aria-label="Zoom out" title="Zoom out" onClick={() => zoomOut()}><ZoomOut /></Button>
