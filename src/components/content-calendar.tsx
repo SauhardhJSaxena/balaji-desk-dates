@@ -9,6 +9,7 @@ import { MonthNav } from "@/components/month-nav";
 import { clientConfig } from "@/data/client";
 import { getDateStatus, getStatus, type ContentEntry } from "@/data/content";
 import { useEntries } from "@/hooks/use-entries";
+import { EntriesError } from "@/components/entries-status";
 import { WEEKDAYS, formatDateLabel, formatPublished, formatScheduled, groupByDate, isoDate, useMonthCalendar } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
@@ -82,7 +83,7 @@ export { CreativeViewer } from "@/components/creative-viewer";
 
 export function ContentCalendar() {
   const cal = useMonthCalendar();
-  const { data: entries = [], isLoading } = useEntries();
+  const { data: entries = [], isLoading, isError, error: loadError, refetch, isFetching } = useEntries();
   const byDate = useMemo(() => groupByDate(entries), [entries]);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [viewing, setViewing] = useState<ContentEntry | null>(null);
@@ -91,6 +92,7 @@ export function ContentCalendar() {
   return (
     <section aria-labelledby="calendar-title" className="mx-auto max-w-[1400px] animate-enter">
       <MonthNav cal={cal} eyebrow="Monthly schedule" />
+      {isError && <EntriesError message={loadError?.message} onRetry={() => refetch()} retrying={isFetching} />}
 
       <div className="mb-2.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 font-mono text-[9px] uppercase text-muted-foreground lg:justify-end">
         {isLoading && <span className="flex items-center gap-1.5"><Loader2 className="size-3 animate-spin" /> Loading</span>}
