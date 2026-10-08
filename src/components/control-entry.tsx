@@ -7,30 +7,42 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { agencyConfig } from "@/data/client";
-import { unlockControl } from "@/lib/content.functions";
+import { adminStatus, unlockControl } from "@/lib/content.functions";
+
+const MESSAGES = {
+  invalid: "Incorrect password. Please try again.",
+  config: "Control login is not configured on this site address. Use the official dashboard link.",
+  session: "Password accepted, but your browser did not keep the login. Allow cookies for this site and try again.",
+  network: "Could not reach the server. Check your connection and try again.",
+} as const;
 
 export function ControlEntry() {
   const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<keyof typeof MESSAGES | null>(null);
   const [busy, setBusy] = useState(false);
   const unlock = useServerFn(unlockControl);
+  const status = useServerFn(adminStatus);
   const navigate = useNavigate();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
       const res = await unlock({ data: { password } });
-      if (res.ok) {
-        setOpen(false);
-        setPassword("");
-        await navigate({ to: "/control" });
-      } else setError(true);
+      if (!res.ok) { setError(res.reason); return; }
+      // Confirm the session cookie actually stuck before navigating, so a
+      // dropped cookie never looks like "nothing happened".
+      const check = await status();
+      if (!check.admin) { setError(check.configured ? "session" : "config"); return; }
+      setOpen(false);
+      setPassword("");
+      await navigate({ to: "/control" });
     } catch {
-      setError(true);
+      setError("network");
     } finally {
       setBusy(false);
     }

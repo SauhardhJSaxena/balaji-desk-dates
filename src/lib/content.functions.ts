@@ -11,16 +11,24 @@ async function admin() {
 }
 
 export const listEntries = createServerFn({ method: "GET" }).handler(async (): Promise<ContentEntry[]> => {
-  const db = await admin();
+  let db: Awaited<ReturnType<typeof admin>>;
+  try {
+    db = await admin();
+  } catch (err) {
+    // Missing backend configuration on this host — fail loudly, never as an empty calendar.
+    console.error("[content] backend not configured on this host:", err instanceof Error ? err.message : err);
+    throw new Error("Content service is not configured on this site address.");
+  }
   const { data, error } = await db.from("content_entries").select("*").order("scheduled_date").order("scheduled_time", { nullsFirst: true });
   if (error) {
-    console.error(error);
-    return [];
+    console.error("[content] list failed:", error.code, error.message);
+    throw new Error("Content could not be loaded.");
   }
   const paths = data.map((r) => r.asset_path).filter((p): p is string => !!p);
   const urls = new Map<string, string>();
   if (paths.length) {
-    const { data: signed } = await db.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+    const { data: signed, error: signError } = await db.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+    if (signError) console.error("[content] signing creatives failed:", signError.message);
     signed?.forEach((s) => s.path && s.signedUrl && urls.set(s.path, s.signedUrl));
   }
   return data.map((r) => ({
@@ -41,19 +49,34 @@ export const listEntries = createServerFn({ method: "GET" }).handler(async (): P
   }));
 });
 
-export const adminStatus = createServerFn({ method: "GET" }).handler(async () => ({ admin: await isAdmin() }));
+function loginConfigured() {
+  const secret = process.env["SESSION_SECRET"];
+  return Boolean(process.env["ADMIN_PASSWORD"]) && Boolean(secret && secret.length >= 32);
+}
+
+export const adminStatus = createServerFn({ method: "GET" }).handler(async () => {
+  if (!loginConfigured()) {
+    console.error("[control] login is not configured on this host (ADMIN_PASSWORD / SESSION_SECRET missing)");
+    return { admin: false, configured: false };
+  }
+  return { admin: await isAdmin(), configured: true };
+});
 
 export const unlockControl = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ password: z.string().max(200) }).parse(d))
   .handler(async ({ data }) => {
-    const expected = process.env["ADMIN_PASSWORD"];
-    if (!expected || !passwordMatches(data.password, expected)) return { ok: false as const };
+    if (!loginConfigured()) {
+      console.error("[control] unlock attempted but login is not configured on this host");
+      return { ok: false as const, reason: "config" as const };
+    }
+    if (!passwordMatches(data.password, process.env["ADMIN_PASSWORD"]!)) return { ok: false as const, reason: "invalid" as const };
     const session = await getAdminSession();
     await session.update({ admin: true });
     return { ok: true as const };
   });
 
 export const lockControl = createServerFn({ method: "POST" }).handler(async () => {
+  if (!loginConfigured()) return { ok: true };
   const session = await getAdminSession();
   await session.clear();
   return { ok: true };
