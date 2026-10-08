@@ -18,6 +18,7 @@ import { StatusBadge } from "@/components/content-calendar";
 import { clientConfig } from "@/data/client";
 import { getDateStatus, type ContentEntry, type ContentFormat, type PublicationStatus } from "@/data/content";
 import { entriesQuery, useEntries } from "@/hooks/use-entries";
+import { EntriesError } from "@/components/entries-status";
 import { WEEKDAYS, formatDateLabel, groupByDate, isoDate, useMonthCalendar } from "@/lib/calendar";
 import { createUploadUrl, deleteEntry, saveEntry } from "@/lib/content.functions";
 import { cn } from "@/lib/utils";
@@ -207,7 +208,7 @@ function EntryEditor({ draft, setDraft, onCancel, onSaved }: { draft: Draft; set
 
 export function AdminCalendar() {
   const cal = useMonthCalendar();
-  const { data: entries = [] } = useEntries();
+  const { data: entries = [], isError, error: loadError, refetch, isFetching } = useEntries();
   const qc = useQueryClient();
   const remove = useServerFn(deleteEntry);
   const byDate = useMemo(() => groupByDate(entries), [entries]);
@@ -232,6 +233,7 @@ export function AdminCalendar() {
   return (
     <section className="mx-auto max-w-[1400px]">
       <MonthNav cal={cal} eyebrow="Editable schedule" />
+      {isError && <EntriesError message={loadError?.message} onRetry={() => refetch()} retrying={isFetching} />}
       <div className="glass-panel calendar-shell overflow-x-auto">
         <div className="grid min-w-[350px] grid-cols-7">
           {WEEKDAYS.map((d) => <div key={d} className="border-b border-border bg-muted/40 px-1.5 py-2 font-mono text-[9px] uppercase text-muted-foreground">{d}</div>)}
