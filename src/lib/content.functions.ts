@@ -10,14 +10,30 @@ async function admin() {
   return supabaseAdmin;
 }
 
+/** Public read client: works on any host that has the publishable backend settings (e.g. external hosting). */
+async function publicReader() {
+  const { createClient } = await import("@supabase/supabase-js");
+  const url = process.env["SUPABASE_URL"] || import.meta.env["VITE_SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) throw new Error("Missing public backend settings");
+  return createClient<import("@/integrations/supabase/types").Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }) as unknown as Awaited<ReturnType<typeof admin>>;
+}
+
 export const listEntries = createServerFn({ method: "GET" }).handler(async (): Promise<ContentEntry[]> => {
   let db: Awaited<ReturnType<typeof admin>>;
   try {
     db = await admin();
   } catch (err) {
-    // Missing backend configuration on this host — fail loudly, never as an empty calendar.
-    console.error("[content] backend not configured on this host:", err instanceof Error ? err.message : err);
-    throw new Error("Content service is not configured on this site address.");
+    // No admin key on this host (e.g. external hosting): read through public read-only access instead.
+    console.warn("[content] admin client unavailable, using public read access:", err instanceof Error ? err.message : err);
+    try {
+      db = await publicReader();
+    } catch (err2) {
+      console.error("[content] backend not configured on this host:", err2 instanceof Error ? err2.message : err2);
+      throw new Error("Content service is not configured on this site address.");
+    }
   }
   const { data, error } = await db.from("content_entries").select("*").order("scheduled_date").order("scheduled_time", { nullsFirst: true });
   if (error) {
