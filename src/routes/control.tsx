@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AdminCalendar } from "@/components/admin-calendar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ControlNotes } from "@/components/control-notes";
+import { ClientPreviewReview } from "@/components/client-preview-review";
 import { BrandLockup } from "@/components/brand-lockup";
 import { adminStatus, lockControl } from "@/lib/content.functions";
 
@@ -51,6 +52,7 @@ function ControlPage() {
         </div>
       </header>
       <AdminCalendar />
+      <ClientPreviewReview />
       <ControlNotes />
       <footer className="mx-auto mt-6 max-w-[1400px] border-t border-border py-5 font-mono text-[10px] uppercase text-muted-foreground">Creative Desk</footer>
       <Toaster position="bottom-center" />
