@@ -1,4 +1,6 @@
 # Dashboard fixes
+- [x] Make shared logos host-independent and reduce logo download sizes.
+- [x] Measure and improve creative opening speed without changing originals or access controls: sampled slow-mobile open reduced from 43.66s to 3.36s; desktop 1.51s, original-on-zoom and external-host logo checks passed.
 - [x] Centre and fit shared creative viewer; add bounded image pinch, double-tap, pan and reset.
 - [x] Shared light logo container on client and Control headers.
 - [x] Client-only validated query form with secure server validation and truthful configuration states.
