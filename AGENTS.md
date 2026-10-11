@@ -16,5 +16,6 @@
 - Use one shared CreativeViewer for client creatives and Control draft previews, with react-zoom-pan-pinch for bounded image gestures, so sizing and zoom fixes stay consistent.
 - Keep query validation in a shared schema and sending in a dedicated server function with a fixed recipient/template; leave sends blocked until managed email domain and recipient are configured to avoid fake acceptance.
 - Use the shared BrandLockup for dashboard headers so the light backing and original logo proportions stay consistent across themes.
+- Resolve logo asset pointers against the published Lovable asset origin and use display-sized WebP copies so external hosts need no asset proxy and download less.
 - Content loading and Control login fail loudly (error banner / 'not configured' reason) instead of returning empty data or 'incorrect password', so host misconfiguration is never mistaken for missing content or bad credentials.
 - Calendar reads fall back to public read-only access when the admin key is missing, so external hosts (Vercel) can show content; all writes and Control still require the Lovable-hosted admin key.

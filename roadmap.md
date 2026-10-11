@@ -1,4 +1,6 @@
 # Dashboard fixes
+- [x] Make shared logos host-independent and reduce logo download sizes.
+- [ ] Measure and improve creative opening speed without changing originals or access controls.
 - [x] Centre and fit shared creative viewer; add bounded image pinch, double-tap, pan and reset.
 - [x] Shared light logo container on client and Control headers.
 - [x] Client-only validated query form with secure server validation and truthful configuration states.
