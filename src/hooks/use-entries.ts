@@ -6,7 +6,9 @@ import { listEntries } from "@/lib/content.functions";
 export const entriesQuery = queryOptions({
   queryKey: ["content-entries"],
   queryFn: () => listEntries(),
-  staleTime: 30_000,
+  staleTime: 5 * 60_000,
+  gcTime: 30 * 60_000,
+  refetchOnWindowFocus: false,
 });
 
 export function useEntries() {

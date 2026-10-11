@@ -22,6 +22,7 @@ import { EntriesError } from "@/components/entries-status";
 import { WEEKDAYS, formatDateLabel, groupByDate, isoDate, useMonthCalendar } from "@/lib/calendar";
 import { createUploadUrl, deleteEntry, saveEntry } from "@/lib/content.functions";
 import { cn } from "@/lib/utils";
+import { optimizedCreativeUrl } from "@/lib/creative-delivery";
 
 type Draft = {
   id?: string | undefined;
@@ -74,7 +75,8 @@ function uploadWithProgress(url: string, file: File, onProgress: (n: number) => 
     xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error("Upload failed")));
     xhr.onerror = () => reject(new Error("Network error during upload"));
     const form = new FormData();
-    form.append("cacheControl", "3600");
+    // Upload paths are unique; replacements always get a new path.
+    form.append("cacheControl", "86400");
     form.append("", file);
     xhr.send(form);
   });
@@ -184,7 +186,7 @@ function EntryEditor({ draft, setDraft, onCancel, onSaved }: { draft: Draft; set
         </div>
         {draft.previewUrl && <>
           <Button type="button" variant="ghost" className="h-auto w-full p-0" aria-label="Open creative preview" onClick={() => setPreviewOpen(true)}>
-            {draft.assetType === "video" ? <span className="py-4">View Reel</span> : <img src={draft.previewUrl} alt="Creative preview" className="mx-auto max-h-52 max-w-full rounded-[12px] object-contain" />}
+            {draft.assetType === "video" ? <span className="py-4">View Reel</span> : <img src={optimizedCreativeUrl(draft.previewUrl, 420)} decoding="async" onError={(event) => { if (event.currentTarget.src !== draft.previewUrl && draft.previewUrl) event.currentTarget.src = draft.previewUrl; }} alt="Creative preview" className="mx-auto h-52 max-w-full rounded-[12px] object-contain" />}
           </Button>
           <CreativeViewer entry={previewOpen ? { id: draft.id ?? "draft", clientId: clientConfig.id, title: draft.title || "Creative preview", format: draft.format, scheduledDate: draft.scheduledDate, scheduledTime: draft.scheduledTime || undefined, platform: draft.platform, publicationStatus: draft.status, brief: draft.brief, creativeAssetUrl: draft.previewUrl, assetType: draft.assetType ?? undefined } : null} onClose={() => setPreviewOpen(false)} />
         </>}
